@@ -1,7 +1,7 @@
 ---
-- name: Configure app VM
+- name: Configure Application VM
   hosts: app
-  become: false
+  become: true
 
   pre_tasks:
     - name: Retrieve secret from Azure Key Vault
@@ -9,6 +9,7 @@
         cmd: az keyvault secret show --vault-name pvkeyvault19 --name app-secret --query value -o tsv
       register: keyvault_secret
       delegate_to: localhost
+      become: false
       changed_when: false
       no_log: true
 
@@ -20,9 +21,17 @@
   roles:
     - app_service
 
-- name: Configure web VM
+- name: Configure Web VM
   hosts: web
   become: true
 
   roles:
     - reverse_proxy
+
+  post_tasks:
+    - name: Run post-deployment smoke test
+      ansible.builtin.script:
+        cmd: "scripts/smoke-test.sh {{ ansible_host }}"
+      delegate_to: localhost
+      become: false
+      changed_when: false

@@ -18,14 +18,28 @@ steps:
     .venv/bin/python -m pip install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
   displayName: Install Ansible Collections
 
+- task: DownloadSecureFile@1
+  name: sshKey
+  inputs:
+    secureFile: 'id_ed25519'
+  displayName: Download SSH Key
+
+- script: |
+    chmod 600 "$(sshKey.secureFilePath)"
+  displayName: Prepare SSH Key
+
 - script: |
     .venv/bin/ansible-lint playbook.yml
   displayName: Ansible Lint
 
 - script: |
     .venv/bin/ansible-playbook -i azure_rm.yml playbook.yml
-  displayName: Run Ansible Playbook
+  displayName: Configure Azure VMs
+  env:
+    ANSIBLE_PRIVATE_KEY_FILE: $(sshKey.secureFilePath)
 
 - script: |
     .venv/bin/ansible-playbook -i azure_rm.yml playbook.yml
-  displayName: Idempotency Run
+  displayName: Verify Idempotency
+  env:
+    ANSIBLE_PRIVATE_KEY_FILE: $(sshKey.secureFilePath)
