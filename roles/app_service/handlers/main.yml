@@ -1,6 +1,6 @@
 ---
 - name: Restart app
-  systemd:
+  ansible.builtin.systemd:
     name: myapp
     state: restarted
     enabled: true
