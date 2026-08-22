@@ -8,21 +8,24 @@ steps:
 - checkout: self
 
 - script: |
-    python3 -m pip install ansible ansible-lint
+    python3 -m venv .venv
+    .venv/bin/python -m pip install --upgrade pip
+    .venv/bin/python -m pip install ansible ansible-lint
   displayName: Install Ansible
 
 - script: |
-    ansible-galaxy collection install -r requirements.yml
+    .venv/bin/ansible-galaxy collection install -r requirements.yml
+    .venv/bin/python -m pip install -r ~/.ansible/collections/ansible_collections/azure/azcollection/requirements.txt
   displayName: Install Ansible Collections
 
 - script: |
-    ansible-lint playbook.yml
+    .venv/bin/ansible-lint playbook.yml
   displayName: Ansible Lint
 
 - script: |
-    ansible-playbook -i azure_rm.yml playbook.yml
+    .venv/bin/ansible-playbook -i azure_rm.yml playbook.yml
   displayName: Run Ansible Playbook
 
 - script: |
-    ansible-playbook -i azure_rm.yml playbook.yml
+    .venv/bin/ansible-playbook -i azure_rm.yml playbook.yml
   displayName: Idempotency Run
