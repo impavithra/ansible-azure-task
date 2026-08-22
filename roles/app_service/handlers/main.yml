@@ -1,7 +1,8 @@
 ---
-- name: Restart app
+- name: Restart application service
   ansible.builtin.systemd:
     name: myapp
     state: restarted
     enabled: true
     daemon_reload: true
+  become: true

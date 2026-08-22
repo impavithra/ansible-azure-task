@@ -1,17 +1,20 @@
 ---
 - name: Configure app VM
   hosts: app
-  become: true
+  become: false
 
   pre_tasks:
-    - name: Get app secret from Azure Key Vault
+    - name: Retrieve secret from Azure Key Vault
+      ansible.builtin.command:
+        cmd: az keyvault secret show --vault-name pvkeyvault19 --name app-secret --query value -o tsv
+      register: keyvault_secret
+      delegate_to: localhost
+      changed_when: false
+      no_log: true
+
+    - name: Configure application secret
       ansible.builtin.set_fact:
-        app_secret: >-
-          {{ lookup(
-            'azure.azcollection.azure_keyvault_secret',
-            'app-secret',
-            vault_url='https://pvkeyvault19.vault.azure.net/'
-          ) }}
+        app_secret: "{{ keyvault_secret.stdout }}"
       no_log: true
 
   roles:

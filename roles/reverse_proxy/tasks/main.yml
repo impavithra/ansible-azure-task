@@ -12,7 +12,7 @@
     mode: "0644"
   notify: Restart nginx
 
-- name: Ensure nginx is running
+- name: Start Nginx service
   ansible.builtin.service:
     name: nginx
     state: started
