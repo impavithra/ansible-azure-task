@@ -1,0 +1,25 @@
+---
+- name: Configure app VM
+  hosts: app
+  become: true
+
+  pre_tasks:
+    - name: Get app secret from Azure Key Vault
+      set_fact:
+        app_secret: >-
+          {{ lookup(
+            'azure.azcollection.azure_keyvault_secret',
+            'app-secret',
+            vault_url='https://pvkeyvault19.vault.azure.net/'
+          ) }}
+      no_log: true
+
+  roles:
+    - app_service
+
+- name: Configure web VM
+  hosts: web
+  become: true
+
+  roles:
+    - reverse_proxy

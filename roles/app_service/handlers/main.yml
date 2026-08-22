@@ -1,0 +1,7 @@
+---
+- name: Restart app
+  systemd:
+    name: myapp
+    state: restarted
+    enabled: true
+    daemon_reload: true

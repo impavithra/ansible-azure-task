@@ -1,0 +1,28 @@
+trigger:
+- main
+
+pool:
+  name: Pv-agent
+
+steps:
+- checkout: self
+
+- script: |
+    python3 -m pip install ansible ansible-lint
+  displayName: Install Ansible
+
+- script: |
+    ansible-galaxy collection install -r requirements.yml
+  displayName: Install Ansible Collections
+
+- script: |
+    ansible-lint playbook.yml
+  displayName: Ansible Lint
+
+- script: |
+    ansible-playbook -i azure_rm.yml playbook.yml
+  displayName: Run Ansible Playbook
+
+- script: |
+    ansible-playbook -i azure_rm.yml playbook.yml
+  displayName: Idempotency Run
