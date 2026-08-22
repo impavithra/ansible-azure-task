@@ -5,7 +5,7 @@
 
   pre_tasks:
     - name: Get app secret from Azure Key Vault
-      set_fact:
+      ansible.builtin.set_fact:
         app_secret: >-
           {{ lookup(
             'azure.azcollection.azure_keyvault_secret',

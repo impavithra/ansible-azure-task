@@ -1,32 +1,32 @@
 ---
 - name: Install Python
-  apt:
+  ansible.builtin.apt:
     name: python3
     state: present
-    update_cache: yes
+    update_cache: true
 
 - name: Create app directory
-  file:
+  ansible.builtin.file:
     path: /opt/myapp
     state: directory
-    mode: '0755'
+    mode: "0755"
 
 - name: Copy trainer application
-  copy:
+  ansible.builtin.copy:
     src: app.py
     dest: /opt/myapp/app.py
-    mode: '0755'
+    mode: "0755"
   notify: Restart app
 
 - name: Copy systemd service
-  template:
+  ansible.builtin.template:
     src: app.service.j2
     dest: /etc/systemd/system/myapp.service
-    mode: '0644'
+    mode: "0644"
   notify: Restart app
 
 - name: Ensure app service is running
-  systemd:
+  ansible.builtin.systemd:
     name: myapp
     state: started
     enabled: true
